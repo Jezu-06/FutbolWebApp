@@ -1,0 +1,94 @@
+:root {
+    --futbol-ink: #122c25;
+    --futbol-muted: #405e53;
+    --futbol-line: #b7cfc2;
+    --futbol-accent: #006a47;
+}
+
+.Dashboard,
+.FichaFutbol {
+    background: #f0f6f2;
+}
+
+.Dashboard .FutbolCards {
+    padding-block: clamp(0.75rem, 3vw, 2rem);
+}
+
+.Dashboard .FutbolCard {
+    padding-bottom: 0.8rem;
+}
+
+.FutbolHero {
+    display: grid;
+    align-content: end;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    min-height: 11rem;
+    padding: clamp(1.25rem, 5vw, 3rem);
+    border-radius: 1.15rem;
+    background: linear-gradient(115deg, #102d26 12%, #194d3b 66%, #286243);
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+
+.FutbolHero h1 {
+    margin: 0;
+    color: inherit;
+    font-size: clamp(2.2rem, 6vw, 4.1rem);
+    line-height: 1.05;
+}
+
+.FutbolHero_User {
+    color: #d3efde;
+    font-size: 0.95rem;
+}
+
+.FutbolCard_Button {
+    display: grid;
+    align-content: center;
+    gap: 0.45rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 7rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--futbol-line);
+    border-left: 4px solid var(--futbol-accent);
+    border-radius: 0.9rem;
+    background: #fff;
+    color: var(--futbol-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.FutbolCard_Button:hover {
+    border-color: var(--futbol-accent);
+    background: #e6f4eb;
+}
+
+.FutbolCard_Button:focus-visible,
+.FichaFutbol .WebForm input:focus-visible {
+    outline: 2px solid var(--futbol-accent);
+    outline-offset: -2px;
+}
+
+.FutbolCard_Title {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.FutbolCard_Subtitle {
+    color: var(--futbol-muted);
+    font-size: 0.9rem;
+}
+
+.WebList.MobileList .WebList_Body {
+    border: 1px solid var(--futbol-line);
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.FichaFutbol .WebForm .WebFrm_Wrapper {
+    border-radius: 0.45rem;
+}
