@@ -1,0 +1,6 @@
+﻿Use DataDict.pkg
+
+Object oNacionalidades is a CodeValidationTable
+    Set Type_Value to "NACION"
+    Set Allow_Blank_State to True
+End_Object

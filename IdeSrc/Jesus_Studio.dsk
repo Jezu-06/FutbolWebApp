@@ -1,0 +1,37 @@
+[Workspace]
+CurrentProject=WebApp.src
+Location=C:\DataFlex Projects\FutbolWebApp_copia\IdeSrc\Jesus_Studio.dsk
+CreateNew=-1
+[TabWindows]
+GroupCount=1
+HorizontalGroups=1
+[TabGroup0]
+GroupSize=40
+SelectedTab=1
+[Window0]
+Filename=Workspace Dashboard
+ViewType=101
+Top=31
+Left=0
+Bottom=502
+Right=1093
+TabIndex=0
+TabGroup=0
+[Window1]
+Filename=DFLastID
+ViewType=4
+Top=31
+Left=0
+Bottom=502
+Right=1093
+TabIndex=2
+TabGroup=0
+[Window2]
+Filename=CodeMast
+ViewType=4
+Top=31
+Left=0
+Bottom=502
+Right=1093
+TabIndex=1
+TabGroup=0

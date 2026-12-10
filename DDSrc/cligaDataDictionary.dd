@@ -1,0 +1,38 @@
+﻿Use DataDict.pkg
+
+Open liga
+Open equipo
+
+Class cligaDataDictionary is a DataDictionary
+    
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Set Main_File to liga.File_Number
+        Set Key_Field_State Field liga.ID to True
+        Set Field_Option Field liga.Nombre DD_REQUIRED to True
+        Set Field_Option Field liga.Nombre DD_COMMIT to True
+        Set Field_Option Field liga.Pais DD_REQUIRED to True
+        Set Field_Option Field liga.EquiposMax DD_REQUIRED to True
+        Set Field_Option Field liga.Equipos DD_DISPLAYONLY to True
+        Set Field_Default_Value Field liga.EquiposMax to 20
+
+        Set Add_Client_File to equipo.File_Number
+
+        Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
+        Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
+        Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
+        Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+    End_Procedure
+
+    Function Validate_Save Returns Integer
+        Integer iError
+        Forward Get Validate_Save to iError
+        If (iError = 0 and liga.EquiposMax < liga.Equipos) Begin
+            Error DFERR_OPERATOR "El máximo debe cubrir los equipos inscritos."
+            Function_Return 1
+        End
+        Function_Return iError
+    End_Function
+
+End_Class

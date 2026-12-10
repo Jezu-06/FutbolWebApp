@@ -1,0 +1,144 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebForm.pkg
+Use cWebButton.pkg
+Use cWebGroup.pkg
+Use cWebSpacer.pkg
+Use cWebHtmlBox.pkg
+Use cWebMenuGroup.pkg
+Use cWebMenuItem.pkg
+Use cWebLabel.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
+
+Use SelectEntrenador.wo
+Use SelectJugador.wo
+Use SelectPosicion.wo
+Use SelectEquipo.wo
+Use SelectLiga.wo
+
+Object oDashboard is a cWebView
+
+    Set piMaxWidth to 1120
+    
+    Set psCaption to "Inicio"
+    Set peViewType to vtUndefined
+    Set pbShowCaption to False
+    Set psCSSClass to "Dashboard"
+    
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 1
+        
+    
+        Object oTiles_grp is a cWebGroup
+            Set piColumnSpan to 0
+            Set pbShowBorder to False
+            Set pbShowCaption to False
+            Set piColumnCount to 12
+            WebSetResponsive piColumnCount rmMobile to 1
+            
+            Set psCSSClass to "FutbolCards"
+    
+            Object oWelcomeTile is a cWebHtmlBox
+                Set piColumnSpan to 12
+                Set piColumnIndex to 0
+                WebSetResponsive piColumnSpan rmMobile to 1
+                WebSetResponsive piColumnIndex rmMobile to 0
+                Set psCSSClass to "FutbolCard"
+                Set psHtml to '<div class="FutbolHero"><h1>Fútbol App</h1></div>'
+    
+                Procedure OnLoad
+                    Send UpdateHTML ('<div class="FutbolHero">' + ;
+                                     '<h1>Fútbol App</h1>' +;
+                                     '<div class="FutbolHero_User">Sesión iniciada como ' - htmlEncode(psUserName(ghoWebSessionManager)) - '</div>' +;
+                                     '</div>')
+                End_Procedure
+            End_Object
+    
+            Object oTileEntrenadores is a cWebHtmlBox
+                Set pbServerOnClick to True
+                Set piColumnSpan to 4
+                Set piColumnIndex to 0
+                WebSetResponsive piColumnSpan rmMobile to 1
+                WebSetResponsive piColumnIndex rmMobile to 0
+                Set psCSSClass to "FutbolCard"
+                Set psHtml to '<button class="FutbolCard_Button" type="button" data-ServerOnClick="openview"><span class="FutbolCard_Title">Entrenadores</span><span class="FutbolCard_Subtitle">Gestionar entrenadores</span></button>'
+                                
+                WebRegisterPath ntNavigateForwardCustom oSelectEntrenador
+                
+                Procedure OnClick String sId String sParam
+                    Send NavigatePath
+                End_Procedure
+            End_Object
+    
+            Object oTileJugadores is a cWebHtmlBox
+                Set pbServerOnClick to True
+                Set piColumnSpan to 4
+                Set piColumnIndex to 4
+                WebSetResponsive piColumnSpan rmMobile to 1
+                WebSetResponsive piColumnIndex rmMobile to 0
+                Set psCSSClass to "FutbolCard"
+                Set psHtml to '<button class="FutbolCard_Button" type="button" data-ServerOnClick="openview"><span class="FutbolCard_Title">Jugadores</span><span class="FutbolCard_Subtitle">Gestionar jugadores</span></button>'
+    
+                WebRegisterPath ntNavigateForwardCustom oSelectJugador
+                
+                Procedure OnClick String sId String sParam
+                    Send NavigatePath
+                End_Procedure
+            End_Object
+    
+            Object oTilePosiciones is a cWebHtmlBox
+                Set pbServerOnClick to True
+                Set piColumnSpan to 4
+                Set piColumnIndex to 8
+                WebSetResponsive piColumnSpan rmMobile to 1
+                WebSetResponsive piColumnIndex rmMobile to 0
+                Set psCSSClass to "FutbolCard"
+                Set psHtml to '<button class="FutbolCard_Button" type="button" data-ServerOnClick="openview"><span class="FutbolCard_Title">Posiciones</span><span class="FutbolCard_Subtitle">Gestionar posiciones</span></button>'
+            
+                WebRegisterPath ntNavigateForwardCustom oSelectPosicion
+                
+                Procedure OnClick String sId String sParam
+                    Send NavigatePath
+                End_Procedure
+            End_Object
+
+            Object oTileEquipos is a cWebHtmlBox
+                Set pbServerOnClick to True
+                Set piColumnSpan to 4
+                Set piColumnIndex to 0
+                WebSetResponsive piColumnSpan rmMobile to 1
+                WebSetResponsive piColumnIndex rmMobile to 0
+                Set psCSSClass to "FutbolCard"
+                Set psHtml to '<button class="FutbolCard_Button" type="button" data-ServerOnClick="openview"><span class="FutbolCard_Title">Equipos</span><span class="FutbolCard_Subtitle">Gestionar equipos</span></button>'
+            
+                WebRegisterPath ntNavigateForwardCustom oSelectEquipo
+                
+                Procedure OnClick String sId String sParam
+                    Send NavigatePath
+                End_Procedure
+            End_Object
+
+            Object oTileLigas is a cWebHtmlBox
+                Set pbServerOnClick to True
+                Set piColumnSpan to 4
+                Set piColumnIndex to 4
+                WebSetResponsive piColumnSpan rmMobile to 1
+                WebSetResponsive piColumnIndex rmMobile to 0
+                Set psCSSClass to "FutbolCard"
+                Set psHtml to '<button class="FutbolCard_Button" type="button" data-ServerOnClick="openview"><span class="FutbolCard_Title">Ligas</span><span class="FutbolCard_Subtitle">Gestionar ligas</span></button>'
+            
+                WebRegisterPath ntNavigateForwardCustom oSelectLiga
+                
+                Procedure OnClick String sId String sParam
+                    Send NavigatePath
+                End_Procedure
+            End_Object
+        End_Object
+    
+    End_Object
+    
+    Procedure OnBeforeShow
+    End_Procedure
+
+End_Object
