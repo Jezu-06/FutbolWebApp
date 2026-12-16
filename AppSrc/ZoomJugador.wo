@@ -8,6 +8,7 @@ Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use cWebCombo.pkg
+Use SelectJugadorPosicion.wo
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -89,6 +90,27 @@ Object oZoomJugador is a cWebView
                 Send NavigatePath
             End_Procedure
         End_Object 
+
+        Object oEditarPosiciones is a cWebButton
+            Set piColumnSpan to 12
+            Set psCaption to "Editar Posiciones"
+            WebRegisterPath ntNavigateForwardCustom oSelectJugadorPosicion
+
+            Procedure OnClick
+                If (HasRecord(ojugador_DD)) Send NavigatePath
+                Else Send ShowInfoBox "Guarda primero el jugador."
+            End_Procedure
+
+            Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
+                Get NamedValueAdd NavigateData.NamedValues "JugadorID" (String(jugador.ID)) to NavigateData.NamedValues
+            End_Procedure
+        End_Object
+
+        Object oPosiciones is a cListaPosiciones
+            Object oNombrePosicion is a cWebColumn
+                Set psCaption to "Posiciones del jugador"
+            End_Object
+        End_Object
     End_Object 
 
     Object oActionGroup is a cWebMenuGroup
@@ -135,6 +157,11 @@ Object oZoomJugador is a cWebView
         End_Object 
     End_Object 
 
+    Procedure OnBeforeShow
+        Forward Send OnBeforeShow
+        Send GridRefresh of oPosiciones
+    End_Procedure
+
     Procedure SetActionButtons
         tWebNavigateData NavigateData
         Boolean bHasRecord
@@ -171,6 +198,8 @@ Object oZoomJugador is a cWebView
     End_Procedure
 
     Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+        WebSet piJugadorID of oPosiciones to jugador.ID
+        Send GridRefresh of oPosiciones
         Case Begin
             Case (NavigateData.eNavigateType = nfFromMain)
                 // If from main, this is a propbably a main file Select to Zoom.
