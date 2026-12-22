@@ -1,0 +1,116 @@
+﻿Use cWebView.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
+Use cWebButton.pkg
+Use cSQLExecutor.pkg
+
+Object oSQLPosiciones is a cSQLExecutor
+    Set psConnectionId to "FUTBOL"
+End_Object
+
+// La ficha y el editor comparten la lista de posiciones del jugador.
+Class cListaPosiciones is a cWebList
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Set pbDataAware to False
+        Set peDbGridType to gtManual
+        Set piColumnSpan to 12
+        Set piHeight to 200
+        Property Boolean pbTodas False
+        { WebProperty=Server }
+        Property Integer piJugadorID 0
+    End_Procedure
+
+    Procedure OnManualLoadData tWebRow[] ByRef aFilas String ByRef sActual tWebGroupConfig[] ByRef aGrupos tWebGroupHeader[] ByRef aCabeceras
+        String[][] aDatos
+        String sConsulta
+        Integer i iJugador
+
+        WebGet piJugadorID to iJugador
+        Move "SELECT p.ID, p.Nombre FROM posicion p" to sConsulta
+        If (not(pbTodas(Self))) Begin
+            Move (sConsulta + " JOIN jugadorposicion jp ON jp.PosicionID = p.ID WHERE jp.JugadorID = " + String(iJugador)) to sConsulta
+        End
+        Get SQLExecDirect of oSQLPosiciones (sConsulta + " ORDER BY p.Nombre") to aDatos
+        Move "" to sActual
+        For i from 0 to (SizeOfArray(aDatos)-1)
+            Move aDatos[i][0] to aFilas[i].sRowID
+            Move aDatos[i][1] to aFilas[i].aCells[0].sValue
+            If (i = 0) Move aDatos[i][0] to sActual
+        Loop
+    End_Procedure
+End_Class
+
+Object oSelectJugadorPosicion is a cWebView
+    Set psCaption to "Editar posiciones"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtSelect
+    Set piColumnCount to 12
+    Set piMaxWidth to 900
+
+    Object oTodas is a cListaPosiciones
+        Set pbTodas to True
+        Set piHeight to 250
+        Object oNombre is a cWebColumn
+            Set psCaption to "Todas las posiciones"
+        End_Object
+    End_Object
+
+    Object oAnadir is a cWebButton
+        Set psCaption to "Añadir posición"
+        Set piColumnSpan to 12
+
+        Procedure OnClick
+            Send CambiarPosicion True
+        End_Procedure
+    End_Object
+
+    Object oAsignadas is a cListaPosiciones
+        Object oNombre is a cWebColumn
+            Set psCaption to "Posiciones del jugador"
+        End_Object
+    End_Object
+
+    Object oBorrar is a cWebButton
+        Set psCaption to "Borrar posición"
+        Set piColumnSpan to 12
+
+        Procedure OnClick
+            Send CambiarPosicion False
+        End_Procedure
+    End_Object
+
+    Procedure CambiarPosicion Boolean bAnadir
+        Integer iJugador iPosicion
+        String sConsulta
+
+        WebGet piJugadorID of oAsignadas to iJugador
+        If (iJugador <= 0) Begin
+            Send ShowInfoBox "Abre primero la ficha de un jugador."
+            Procedure_Return
+        End
+        If (bAnadir) Begin
+            WebGet psCurrentRowId of oTodas to iPosicion
+            Move "INSERT INTO jugadorposicion (JugadorID, PosicionID) SELECT %1, %2 WHERE NOT EXISTS (SELECT 1 FROM jugadorposicion WHERE JugadorID = %1 AND PosicionID = %2)" to sConsulta
+        End
+        Else Begin
+            WebGet psCurrentRowId of oAsignadas to iPosicion
+            Move "DELETE FROM jugadorposicion WHERE JugadorID = %1 AND PosicionID = %2" to sConsulta
+        End
+        If (iPosicion <= 0) Begin
+            Send ShowInfoBox "Selecciona una posición."
+            Procedure_Return
+        End
+        Send SQLExecDirect of oSQLPosiciones (SFormat(sConsulta, iJugador, iPosicion))
+        If (bAnadir and (piSQLAffectedRows(oSQLPosiciones) = 0)) Send ShowInfoBox "El jugador ya tiene esa posición."
+        Send GridRefresh of oAsignadas
+    End_Procedure
+
+    Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+        Integer iJugador
+        Get NamedValueGet NavigateData.NamedValues "JugadorID" to iJugador
+        WebSet piJugadorID of oAsignadas to iJugador
+        Send GridRefresh of oTodas
+        Send GridRefresh of oAsignadas
+    End_Procedure
+End_Object
