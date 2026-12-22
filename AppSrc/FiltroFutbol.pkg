@@ -1,0 +1,31 @@
+﻿Use cWebCombo.pkg
+Use cSQLExecutor.pkg
+
+Class cFiltroFutbol is a cWebCombo
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String psConsulta ""
+        Property String psTodos "Todos"
+        Set peLabelPosition to lpTop
+        Set piColumnSpan to 3
+        Set pbServerOnChange to True
+        WebSetResponsive piColumnSpan rmMobile to 6
+        Object oConsulta is a cSQLExecutor
+            Set psConnectionId to "FUTBOL"
+        End_Object
+    End_Procedure
+
+    Procedure OnFill
+        String[][] aOpciones
+        Integer i
+        Send AddComboItem "" (psTodos(Self))
+        Get SQLExecDirect of oConsulta (psConsulta(Self)) to aOpciones
+        For i from 0 to (SizeOfArray(aOpciones)-1)
+            Send AddComboItem aOpciones[i][0] aOpciones[i][1]
+        Loop
+    End_Procedure
+
+    Procedure OnChange String sNuevo String sAnterior
+        Send AplicarFiltros
+    End_Procedure
+End_Class
