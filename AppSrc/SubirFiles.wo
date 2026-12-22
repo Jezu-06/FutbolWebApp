@@ -1,0 +1,135 @@
+﻿Use cWebView.pkg
+Use cWebGroup.pkg
+Use cWebLabel.pkg
+Use cWebFileUploadButton.pkg
+
+External_Function MoverPDF "MoveFileW" kernel32.dll Pointer origen Pointer destino Returns Integer
+
+Class cSubirPDF is a cWebFileUploadButton
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String psCarpeta ""
+        Set psAccept to ".pdf,application/pdf"
+        Set pbNotifyIndividualFile to True
+        Set piColumnSpan to 12
+    End_Procedure
+
+    Function OnFileUpload String sNombre BigInt iBytes String sMime Returns String
+        String sRuta
+        Boolean bExiste
+        Integer i
+
+        If ((Lowercase(Right(sNombre,4)) <> ".pdf") or (Length(sNombre) <= 4) or (iBytes < 16)) Begin
+            Send ShowInfoBox "Selecciona un archivo PDF válido."
+            Function_Return ""
+        End
+        For i from 1 to (Length(sNombre))
+            If (Pos(Mid(sNombre,1,i), '\/:*?"<>|') > 0) Function_Return ""
+        Loop
+
+        Get UploadFolder of ghoWebApp True to sRuta
+        If (sRuta = "") Function_Return ""
+        Move (sRuta + "\" + psCarpeta(Self) + "\" + sNombre) to sRuta
+        File_Exist sRuta bExiste
+        If bExiste Begin
+            Send ShowInfoBox "Ya existe un PDF con ese nombre en la carpeta."
+            Function_Return ""
+        End
+        // Se guarda como temporal hasta comprobar el contenido.
+        Function_Return (sRuta + "." + String(Random(99999999)) + ".part")
+    End_Function
+
+    Function EsPDF String sRuta Returns Boolean
+        Integer iCanal iTam
+        String sInicio sFinal
+        Get Seq_New_Channel to iCanal
+        If (iCanal < 0) Function_Return False
+        Direct_Input channel iCanal ("binary:" + sRuta)
+        Get_Channel_Size iCanal to iTam
+        If (iTam >= 16) Begin
+            Read_Block channel iCanal sInicio 8
+            Set_Channel_Position iCanal to (If(iTam > 1024,iTam-1024,0))
+            Read_Block channel iCanal sFinal (If(iTam > 1024,1024,iTam))
+        End
+        Close_Input channel iCanal
+        Send Seq_Release_Channel iCanal
+        Function_Return ((Left(sInicio,5) = "%PDF-") and (Pos("startxref",sFinal) > 0) and (Pos("%%EOF",sFinal) > 0))
+    End_Function
+
+    Procedure OnFileFinished String sNombre String sRuta
+        WString wsTemporal wsDestino
+        Integer iPunto
+        Boolean bExiste
+
+        If (Right(sRuta,5) <> ".part") Procedure_Return
+        File_Exist sRuta bExiste
+        If (not(bExiste)) Procedure_Return
+        If (not(EsPDF(Self,sRuta))) Begin
+            EraseFile sRuta
+            Send ShowInfoBox "El contenido no corresponde a un PDF."
+            Procedure_Return
+        End
+        Move (Left(sRuta,Length(sRuta)-5)) to wsDestino
+        Move (RightPos(".",wsDestino)) to iPunto
+        Move (Left(wsDestino,iPunto-1)) to wsDestino
+        Move sRuta to wsTemporal
+        If (MoverPDF(AddressOf(wsTemporal),AddressOf(wsDestino)) = 0) Begin
+            EraseFile sRuta
+            Send ShowInfoBox "No se pudo guardar el PDF. Comprueba el nombre del archivo."
+        End
+        Else Send ShowInfoBox ("PDF guardado en " + psCarpeta(Self) + ".")
+    End_Procedure
+End_Class
+
+Object oSubirFiles is a cWebView
+    Set psCaption to "Subir documentos"
+    Set peWebViewStyle to wvsDrilldown
+    Set piColumnCount to 12
+    Set piMaxWidth to 900
+    Set pbShowCaption to False
+
+    Object oblanco is a cWebGroup
+        Set psCaption to "Carpeta blanco"
+        Set piColumnSpan to 6
+        Set piColumnIndex to 0
+        Set piColumnCount to 12
+        WebSetResponsive piColumnSpan rmMobile to 12
+        WebSetResponsive piColumnIndex rmMobile to 0
+
+        Object oAyuda is a cWebLabel
+            Set psCaption to "Arrastra aquí tus PDF"
+            Set peAlign to alignCenter
+            Set piHeight to 80
+            Set piColumnSpan to 12
+        End_Object
+
+        Object oBotonPDF is a cSubirPDF
+            Set psCaption to "Subir PDF a blanco"
+            Set psCarpeta to "blanco"
+            Set phoDropZone to oblanco
+        End_Object
+    End_Object
+
+    Object onegro is a cWebGroup
+        Set psCaption to "Carpeta negro"
+        Set piColumnSpan to 6
+        Set piColumnIndex to 6
+        Set piColumnCount to 12
+        WebSetResponsive piColumnSpan rmMobile to 12
+        WebSetResponsive piColumnIndex rmMobile to 0
+
+        Object oAyuda is a cWebLabel
+            Set psCaption to "Arrastra aquí tus PDF"
+            Set peAlign to alignCenter
+            Set piHeight to 80
+            Set piColumnSpan to 12
+        End_Object
+
+        Object oBotonPDF is a cSubirPDF
+            Set psCaption to "Subir PDF a negro"
+            Set psCarpeta to "negro"
+            Set phoDropZone to onegro
+        End_Object
+    End_Object
+
+End_Object

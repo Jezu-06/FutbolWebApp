@@ -3,6 +3,7 @@
 
 Use cWebView.pkg
 Use cWebList.pkg
+Use FiltroFutbol.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebColumnButton.pkg
@@ -29,10 +30,61 @@ Object oSelectEntrenador is a cWebView
 
     Object oentrenador_DD is a centrenadorDataDictionary
         Set DDO_Server to oequipo_DD
+
+        Set pbUseDDSQLFilters to True
+
+        Procedure OnConstrain
+            String sNacionalidad
+            Integer iEquipo iLiga
+            WebGet psValue of oFiltroNacionalidad to sNacionalidad
+            WebGet psValue of oFiltroEquipo to iEquipo
+            WebGet psValue of oFiltroLiga to iLiga
+            If (sNacionalidad <> "") Constrain entrenador.Nacionalidad eq sNacionalidad
+            If (iEquipo > 0) Constrain entrenador.EquipoID eq iEquipo
+            Set psSQLFilter to ""
+            If (iLiga > 0) Begin
+                Set psSQLFilter to (SFormat("EquipoID IN (SELECT ID FROM equipo WHERE LigaID = %1)", iLiga))
+            End
+        End_Procedure
     End_Object 
 
     Set Main_DD to oentrenador_DD
     Set Server  to oentrenador_DD
+
+    Object oFiltroNacionalidad is a cFiltroFutbol
+        Set psLabel to "Nacionalidad"
+        Set psTodos to "Todas"
+        Set psConsulta to "SELECT DISTINCT Nacionalidad, Nacionalidad FROM entrenador WHERE Nacionalidad <> '' ORDER BY Nacionalidad"
+    End_Object
+
+    Object oFiltroEquipo is a cFiltroFutbol
+        Set psLabel to "Equipo"
+        Set psConsulta to "SELECT ID, Nombre FROM equipo ORDER BY Nombre"
+    End_Object
+
+    Object oFiltroLiga is a cFiltroFutbol
+        Set psLabel to "Liga"
+        Set psTodos to "Todas"
+        Set psConsulta to "SELECT ID, Nombre FROM liga ORDER BY Nombre"
+    End_Object
+
+    Object oLimpiar is a cWebButton
+        Set piColumnSpan to 3
+        WebSetResponsive piColumnSpan rmMobile to 6
+        Set psCaption to "Limpiar filtros"
+
+        Procedure OnClick
+            WebSet psValue of oFiltroNacionalidad to ""
+            WebSet psValue of oFiltroEquipo to ""
+            WebSet psValue of oFiltroLiga to ""
+            Send AplicarFiltros
+        End_Procedure
+    End_Object
+
+    Procedure AplicarFiltros
+        Send Rebuild_Constraints of oentrenador_DD
+        Send FindFromTop of oList
+    End_Procedure
 
     Object oList is a cWebList
         Set piColumnSpan to 0
